@@ -112,7 +112,11 @@ if __name__ == "__main__":
     parser.add_argument("-search_query", type=str, help="Search query for similar thumbnails")
     parser.add_argument("-n_results", type=int, help="Number of search queries to return")
     parser.add_argument("--refetch", action="store_true", help="Refetch and reprocess all data")
+    parser.add_argument("-limit", "--limit", type=int, default=None, help="Maximum number of videos to fetch and process when refetching")
     args = parser.parse_args()
+
+    if args.limit is not None and args.limit <= 0:
+        parser.error("-limit/--limit must be a positive integer")
 
     youtuber = args.youtuber
 
@@ -124,13 +128,15 @@ if __name__ == "__main__":
         database_utils.create_table(conn)
 
         # Start downloading the video ids
-        get_video_ids.get_videos(youtuber, conn)
+        get_video_ids.get_videos(youtuber, conn, limit=args.limit)
 
     # Get all the videos 
-    all_videos = database_utils.get_videos_by_channel(conn, youtuber)
+    all_videos = database_utils.get_videos_by_channel(conn, youtuber) or []
+    if args.limit is not None:
+        all_videos = all_videos[:args.limit]
 
     # Process videos using multiple threads
-    if args.refetch:
+    if args.refetch and all_videos:
         with ThreadPoolExecutor(max_workers=40) as executor:
             list(tqdm(executor.map(process_and_add, all_videos), total=len(all_videos), desc="Processing videos"))
 

@@ -43,11 +43,30 @@ pip install -r requirements.txt
 
 ## How to Run
 
-To search for videos from a specific YouTube channel based on thumbnail content, run:
+To index a YouTube channel for the first time and search its thumbnails:
 
 ```bash
-python main.py -youtuber <Name of Youtuber> -search_query <Search Query> -n_results <Number of Results to Fetch>
+python main.py -youtuber <Channel Handle or Username> -search_query <Search Query> -n_results <Number of Results to Fetch> --refetch
 ```
+
+To limit how many recent videos are fetched and embedded during `--refetch` (useful for testing or large channels), pass `-limit` / `--limit`:
+
+```bash
+python main.py -youtuber <Channel Handle or Username> -search_query <Search Query> -n_results <Number of Results to Fetch> -limit <Max Videos to Fetch> --refetch
+```
+
+For subsequent searches on an already-indexed channel, omit `--refetch`:
+
+```bash
+python main.py -youtuber <Channel Handle or Username> -search_query <Search Query> -n_results <Number of Results to Fetch>
+```
+
+**Options:**
+- `-youtuber`: YouTube channel (`@handle`, bare username, `UC...` channel ID, or channel URL).
+- `-search_query`: Text description of the thumbnail to search for.
+- `-n_results`: Number of top matching videos to return.
+- `--refetch`: Fetch channel videos and compute/store thumbnail embeddings.
+- `-limit`, `--limit`: Optional maximum number of videos to fetch and process when `--refetch` is used.
 
 *Feel free to fetch large volumes of results; ChromaDB can handle it. The result limit is primarily for user convenience.*
 
